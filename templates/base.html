@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <meta name="theme-color" content="#0f1230">
+  <title>{{ page_title }} · Karya</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/logo.svg') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+  {% block head_extra %}{% endblock %}
+</head>
+<body
+  class="app-body"
+  data-page="{{ active_page or '' }}"
+  data-user-id="{{ current_user.id }}"
+  data-user-name="{{ current_user.name }}"
+  data-user-role="{{ current_user.role }}"
+  data-user-email="{{ current_user.email }}"
+  data-user-color="{{ current_user.avatar_color }}"
+>
+  <div class="app-shell" id="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+      <div class="sidebar-head">
+        <a class="brand" href="{{ url_for('dashboard.index') }}" aria-label="Karya dashboard">
+          <span class="brand-mark"><i data-lucide="layers-3"></i></span>
+          <span class="brand-text">
+            <strong>Karya<span class="brand-dot">.</span></strong>
+            <small>Work smarter</small>
+          </span>
+        </a>
+        <button class="sidebar-collapse icon-btn" id="sidebar-collapse" type="button" title="Collapse sidebar" aria-label="Collapse sidebar">
+          <i data-lucide="panel-left-close"></i>
+        </button>
+      </div>
+
+      <div class="workspace-chip">
+        <span class="workspace-icon"><i data-lucide="briefcase-business"></i></span>
+        <span class="workspace-copy">
+          <strong>Karya Workspace</strong>
+          <small>Product delivery</small>
+        </span>
+        <i data-lucide="chevrons-up-down" class="workspace-chevron"></i>
+      </div>
+
+      <nav class="sidebar-nav">
+        <span class="nav-label">Main menu</span>
+        <a class="nav-item {{ 'is-active' if active_page == 'dashboard' }}" href="{{ url_for('dashboard.index') }}">
+          <span class="nav-icon"><i data-lucide="layout-dashboard"></i></span>
+          <span class="nav-text">Dashboard</span>
+        </a>
+        <a class="nav-item {{ 'is-active' if active_page == 'projects' }}" href="{{ url_for('projects.projects_page') }}">
+          <span class="nav-icon"><i data-lucide="folder-kanban"></i></span>
+          <span class="nav-text">Projects</span>
+        </a>
+        <a class="nav-item {{ 'is-active' if active_page == 'tasks' }}" href="{{ url_for('tasks.tasks_page') }}">
+          <span class="nav-icon"><i data-lucide="list-checks"></i></span>
+          <span class="nav-text">My Tasks</span>
+        </a>
+        <a class="nav-item {{ 'is-active' if active_page == 'kanban' }}" href="{{ url_for('tasks.kanban_page') }}">
+          <span class="nav-icon"><i data-lucide="columns-3"></i></span>
+          <span class="nav-text">Kanban Board</span>
+        </a>
+        <a class="nav-item {{ 'is-active' if active_page == 'team' }}" href="{{ url_for('team.team_page') }}">
+          <span class="nav-icon"><i data-lucide="users-round"></i></span>
+          <span class="nav-text">Team</span>
+        </a>
+
+        <span class="nav-label">Intelligence</span>
+        <a class="nav-item nav-item-pulse {{ 'is-active' if active_page == 'pulse' }}" href="{{ url_for('pulse.pulse_page') }}">
+          <span class="nav-icon"><i data-lucide="activity"></i></span>
+          <span class="nav-text">Karya Pulse</span>
+          <span class="nav-tag">Live</span>
+        </a>
+        <a class="nav-item {{ 'is-active' if active_page == 'reports' }}" href="{{ url_for('reports.reports_page') }}">
+          <span class="nav-icon"><i data-lucide="bar-chart-3"></i></span>
+          <span class="nav-text">Reports</span>
+        </a>
+
+        <span class="nav-label">Workspace</span>
+        <a class="nav-item {{ 'is-active' if active_page == 'settings' }}" href="{{ url_for('core.settings_page') }}">
+          <span class="nav-icon"><i data-lucide="settings-2"></i></span>
+          <span class="nav-text">Settings</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-foot">
+        <a class="pulse-mini" href="{{ url_for('pulse.pulse_page') }}">
+          <span class="pulse-mini-top">
+            <span class="pulse-orb"><i data-lucide="sparkles"></i></span>
+            <span>
+              <strong>Karya Pulse</strong>
+              <small>Decision support</small>
+            </span>
+          </span>
+          <span class="pulse-mini-bars" aria-hidden="true">
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          </span>
+          <span class="pulse-mini-link">See what needs attention <i data-lucide="arrow-up-right"></i></span>
+        </a>
+      </div>
+    </aside>
+
+    <div class="sidebar-scrim" id="sidebar-scrim"></div>
+
+    <div class="main-shell">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn mobile-menu" id="mobile-menu" type="button" aria-label="Open navigation">
+            <i data-lucide="menu"></i>
+          </button>
+          <nav class="breadcrumb" aria-label="Breadcrumb">
+            {% block breadcrumb %}
+            <a href="{{ url_for('dashboard.index') }}">Workspace</a>
+            <i data-lucide="chevron-right"></i>
+            <span>{{ page_title }}</span>
+            {% endblock %}
+          </nav>
+        </div>
+
+        <div class="topbar-right">
+          <button class="search-trigger" type="button" id="search-trigger" aria-label="Open global search">
+            <i data-lucide="search"></i>
+            <span>Search projects, tasks, people…</span>
+            <kbd>⌘ K</kbd>
+          </button>
+
+          <div class="topbar-popover-wrap">
+            <button class="icon-btn notification-btn" id="notification-btn" type="button" aria-label="Notifications" aria-expanded="false">
+              <i data-lucide="bell"></i>
+              <span class="notification-dot {{ 'is-hidden' if not nav_unread }}" id="notification-dot">{{ nav_unread }}</span>
+            </button>
+            <div class="popover notification-popover" id="notification-popover" hidden>
+              <div class="popover-head">
+                <div>
+                  <strong>Notifications</strong>
+                  <small id="notification-unread-label">{{ nav_unread }} unread</small>
+                </div>
+                <button class="text-btn" type="button" id="mark-all-read">Mark all read</button>
+              </div>
+              <div class="notification-list" id="notification-list">
+                {% for note in nav_notifications %}
+                <a class="notification-item {{ 'is-unread' if not note.is_read }}"
+                   href="{{ note.link or '#' }}"
+                   data-notification-id="{{ note.id }}">
+                  <span class="notification-icon"><i data-lucide="{{ 'bell-ring' if not note.is_read else 'check' }}"></i></span>
+                  <span class="notification-copy">
+                    <strong>{{ note.title }}</strong>
+                    <span>{{ note.message }}</span>
+                    <small>{{ note.created_at.strftime('%d %b, %H:%M') }}</small>
+                  </span>
+                </a>
+                {% else %}
+                <div class="popover-empty">
+                  <i data-lucide="bell-off"></i>
+                  <span>You're all caught up.</span>
+                </div>
+                {% endfor %}
+              </div>
+              <a class="popover-footer" href="{{ url_for('dashboard.index') }}">Activity overview</a>
+            </div>
+          </div>
+
+          <div class="topbar-popover-wrap">
+            <button class="profile-trigger" id="profile-btn" type="button" aria-expanded="false">
+              <span class="avatar avatar-sm" style="background: {{ current_user.avatar_color }}">{{ current_user.name[:1] }}</span>
+              <span class="profile-trigger-copy">
+                <strong>{{ current_user.name }}</strong>
+                <small>{{ current_user.job_title }}</small>
+              </span>
+              <i data-lucide="chevron-down" class="profile-chevron"></i>
+            </button>
+            <div class="popover profile-popover" id="profile-popover" hidden>
+              <div class="profile-popover-head">
+                <span class="avatar avatar-md" style="background: {{ current_user.avatar_color }}">{{ current_user.name[:1] }}</span>
+                <div>
+                  <strong>{{ current_user.name }}</strong>
+                  <small>{{ current_user.email }}</small>
+                  <span class="badge badge-role">{{ current_user.role|title }}</span>
+                </div>
+              </div>
+              <a class="popover-row" href="{{ url_for('core.settings_page') }}">
+                <i data-lucide="user-round"></i> Profile & settings
+              </a>
+              <a class="popover-row" href="{{ url_for('pulse.pulse_page') }}">
+                <i data-lucide="activity"></i> Karya Pulse
+              </a>
+              <button class="popover-row is-danger" type="button" data-logout>
+                <i data-lucide="log-out"></i> Sign out
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="page" id="page-content">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  <div class="search-overlay" id="search-overlay" hidden>
+    <div class="search-panel" role="dialog" aria-modal="true" aria-label="Global search">
+      <div class="search-field">
+        <i data-lucide="search"></i>
+        <input type="search" id="global-search-input" placeholder="Search projects, tasks and teammates…" autocomplete="off">
+        <kbd>Esc</kbd>
+      </div>
+      <div class="search-results" id="search-results">
+        <div class="search-hint">
+          <span>Start typing to search your workspace.</span>
+          <span class="search-shortcuts"><kbd>↑</kbd><kbd>↓</kbd> to navigate</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-root"></div>
+  <div id="toast-root" class="toast-root" aria-live="polite"></div>
+
+  <script src="{{ url_for('static', filename='vendor/lucide.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/core.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block breadcrumb %}
+<a href="{{ url_for('dashboard.index') }}">Workspace</a>
+<i data-lucide="chevron-right"></i>
+<span>Reports</span>
+{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div class="head-copy">
+    <span class="eyebrow">Insights</span>
+    <h1>Reports</h1>
+    <p>Preview delivery data in the browser, then export exactly what you see as CSV.</p>
+  </div>
+  <div class="head-actions">
+    <a class="btn btn-secondary" href="{{ url_for('pulse.pulse_page') }}"><i data-lucide="activity"></i> Karya Pulse</a>
+  </div>
+</div>
+
+<div class="report-toolbar">
+  <div class="report-tabs" id="report-tabs" role="tablist" aria-label="Report type">
+    <button class="report-tab is-active" type="button" data-report="project_completion" role="tab" aria-selected="true"><i data-lucide="folder-kanban"></i> Project completion</button>
+    <button class="report-tab" type="button" data-report="task_status" role="tab" aria-selected="false"><i data-lucide="list-checks"></i> Task status</button>
+    <button class="report-tab" type="button" data-report="team_workload" role="tab" aria-selected="false"><i data-lucide="users-round"></i> Team workload</button>
+    <button class="report-tab" type="button" data-report="overdue_tasks" role="tab" aria-selected="false"><i data-lucide="alarm-clock"></i> Overdue tasks</button>
+    <button class="report-tab" type="button" data-report="project_risk" role="tab" aria-selected="false"><i data-lucide="shield-alert"></i> Project risk</button>
+  </div>
+  <div class="report-actions">
+    <select class="select" id="report-project" aria-label="Filter report by project">
+      <option value="">All accessible projects</option>
+    </select>
+    <a class="btn btn-primary" id="report-export" href="/api/reports/export?type=project_completion">
+      <i data-lucide="download"></i> Export CSV
+    </a>
+  </div>
+</div>
+
+<div class="report-summary" id="report-summary"></div>
+
+<section class="card report-table-card">
+  <div class="report-table-head">
+    <div>
+      <h2 id="report-title">Project completion</h2>
+      <p id="report-subtitle">Loading report…</p>
+    </div>
+    <span class="chip" id="report-row-count">—</span>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table" id="report-table">
+      <thead></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <div id="report-empty" class="report-empty"></div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/reports.js') }}"></script>
+{% endblock %}

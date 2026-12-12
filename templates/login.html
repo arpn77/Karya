@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>Sign in · Karya</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/logo.svg') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body class="auth-body" data-page="login" data-next="{{ next_url }}">
+  <div class="auth-shell">
+    <aside class="auth-brand-panel">
+      <a class="brand auth-brand" href="{{ url_for('auth.login_page') }}">
+        <span class="brand-mark"><i data-lucide="layers-3"></i></span>
+        <span class="brand-text"><strong>Karya<span class="brand-dot">.</span></strong><small>Intelligent delivery</small></span>
+      </a>
+
+      <div class="auth-pitch">
+        <span class="auth-eyebrow"><span></span> Intelligent task &amp; project management</span>
+        <h1>Work smarter.<br><em>Deliver better.</em></h1>
+        <p>Karya brings projects, people and delivery signals into one calm workspace — then helps you decide what to do next.</p>
+      </div>
+
+      <div class="auth-visual" aria-hidden="true">
+        <div class="auth-visual-card">
+          <div class="auth-visual-head">
+            <span class="pulse-orb"><i data-lucide="sparkles"></i></span>
+            <span><strong>Karya Pulse</strong><small>Delivery intelligence</small></span>
+            <span class="auth-live"><i></i> Live</span>
+          </div>
+          <div class="auth-signal">
+            <span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span>
+            <span><i></i></span><span><i></i></span><span><i></i></span>
+          </div>
+          <div class="auth-visual-rows">
+            <div><span class="dot dot-amber"></span> Workload balance <b>Attention</b></div>
+            <div><span class="dot dot-violet"></span> Dependency risk <b>2 blockers</b></div>
+            <div><span class="dot dot-green"></span> Delivery forecast <b>On track</b></div>
+          </div>
+        </div>
+        <div class="auth-float auth-float-a">
+          <i data-lucide="trending-up"></i>
+          <span><strong>Scenario ready</strong><small>Test before you commit</small></span>
+        </div>
+        <div class="auth-float auth-float-b">
+          <i data-lucide="shield-check"></i>
+          <span><strong>Rule-based</strong><small>Transparent by design</small></span>
+        </div>
+      </div>
+
+      <div class="auth-brand-foot">
+        <div class="auth-avatars">
+          <span class="avatar avatar-xs" style="background:#f59e0b">S</span>
+          <span class="avatar avatar-xs" style="background:#0ea5e9">D</span>
+          <span class="avatar avatar-xs" style="background:#ec4899">E</span>
+          <span class="avatar avatar-xs" style="background:#10b981">A</span>
+        </div>
+        <p><strong>Built for delivery teams.</strong> Projects, tasks, Kanban and decision support in one stack.</p>
+      </div>
+    </aside>
+
+    <main class="auth-main">
+      <div class="auth-form-wrap">
+        <div class="auth-mobile-brand">
+          <span class="brand-mark"><i data-lucide="layers-3"></i></span>
+          <strong>Karya<span class="brand-dot">.</span></strong>
+        </div>
+
+        <div class="auth-heading">
+          <span class="eyebrow">Welcome back</span>
+          <h2>Sign in to your workspace</h2>
+          <p>Pick up where your team left off.</p>
+        </div>
+
+        <div class="form-alert" id="auth-error" hidden></div>
+
+        <form id="login-form" novalidate>
+          <div class="field">
+            <label for="login-email">Work email</label>
+            <div class="input-icon">
+              <i data-lucide="mail"></i>
+              <input id="login-email" name="email" type="email" placeholder="you@company.com" autocomplete="email" required>
+            </div>
+          </div>
+          <div class="field">
+            <div class="field-label-row">
+              <label for="login-password">Password</label>
+              <span class="field-hint">Minimum 8 characters</span>
+            </div>
+            <div class="input-icon">
+              <i data-lucide="lock-keyhole"></i>
+              <input id="login-password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
+              <button class="input-action" type="button" data-toggle-password="login-password" aria-label="Show password">
+                <i data-lucide="eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <button class="btn btn-primary btn-block auth-submit" type="submit" id="login-submit">
+            <span>Sign in</span>
+            <i data-lucide="arrow-right"></i>
+          </button>
+        </form>
+
+        <div class="demo-card">
+          <div class="demo-card-icon"><i data-lucide="sparkles"></i></div>
+          <div class="demo-card-copy">
+            <strong>Explore the demo workspace</strong>
+            <span><code>demo@karya.app</code> · <code>Demo@123</code></span>
+          </div>
+          <button type="button" class="btn btn-soft btn-sm" id="use-demo">Use demo</button>
+        </div>
+
+        <p class="auth-switch">New to Karya? <a href="{{ url_for('auth.register_page') }}">Create an account</a></p>
+        <p class="auth-legal">By signing in you agree to keep your demo workspace data tidy.</p>
+      </div>
+    </main>
+  </div>
+
+  <script src="{{ url_for('static', filename='vendor/lucide.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/core.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+</body>
+</html>

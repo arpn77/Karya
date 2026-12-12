@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block breadcrumb %}
+<a href="{{ url_for('dashboard.index') }}">Workspace</a>
+<i data-lucide="chevron-right"></i>
+<span>Projects</span>
+{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div class="head-copy">
+    <span class="eyebrow">Portfolio</span>
+    <h1>Projects</h1>
+    <p>Every initiative, its delivery progress and the risk signals around it.</p>
+  </div>
+  <div class="head-actions">
+    <a class="btn btn-secondary" href="{{ url_for('reports.reports_page') }}"><i data-lucide="file-text"></i> Portfolio report</a>
+    {% if current_user.role == 'manager' %}
+    <button class="btn btn-primary" type="button" id="new-project"><i data-lucide="plus"></i> New project</button>
+    {% endif %}
+  </div>
+</div>
+
+<div class="projects-toolbar">
+  <div class="toolbar-search">
+    <i data-lucide="search"></i>
+    <input type="search" id="project-search" placeholder="Search projects by name or description…" autocomplete="off">
+  </div>
+  <div class="toolbar-filter">
+    <select class="select" id="project-status-filter" aria-label="Filter by status">
+      <option value="">All statuses</option>
+      <option value="planning">Planning</option>
+      <option value="active">Active</option>
+      <option value="on_hold">On Hold</option>
+      <option value="completed">Completed</option>
+    </select>
+    <select class="select" id="project-sort" aria-label="Sort projects">
+      <option value="deadline">Deadline first</option>
+      <option value="created">Recently created</option>
+      <option value="name">Name A–Z</option>
+    </select>
+    <span class="toolbar-count" id="project-count">Loading…</span>
+  </div>
+</div>
+
+<div class="project-grid" id="project-grid">
+  {% for _ in range(6) %}
+  <div class="project-card"><div class="skeleton skeleton-card"></div></div>
+  {% endfor %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/projects.js') }}"></script>
+{% endblock %}

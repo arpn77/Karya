@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block breadcrumb %}
+<a href="{{ url_for('dashboard.index') }}">Workspace</a>
+<i data-lucide="chevron-right"></i>
+<span>Team</span>
+{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div class="head-copy">
+    <span class="eyebrow">People</span>
+    <h1>Team</h1>
+    <p>Who is in the workspace, what they own and how much capacity is really available.</p>
+  </div>
+  <div class="head-actions">
+    <a class="btn btn-secondary" href="{{ url_for('reports.reports_page') }}"><i data-lucide="file-text"></i> Workload report</a>
+    {% if current_user.role == 'manager' %}
+    <button class="btn btn-primary" type="button" id="new-member"><i data-lucide="user-plus"></i> Add member</button>
+    {% endif %}
+  </div>
+</div>
+
+<div class="team-summary" id="team-summary">
+  {% for _ in range(4) %}
+  <div class="mini-stat"><div class="skeleton skeleton-line" style="width:60%;height:28px"></div></div>
+  {% endfor %}
+</div>
+
+<div class="task-toolbar">
+  <div class="toolbar-search">
+    <i data-lucide="search"></i>
+    <input type="search" id="team-search" placeholder="Search members by name, role or email…" autocomplete="off">
+  </div>
+  <div class="segmented" role="group" aria-label="Member scope">
+    <button type="button" data-scope="all" class="is-active">Everyone</button>
+    <button type="button" data-scope="active">Active</button>
+    <button type="button" data-scope="inactive">Deactivated</button>
+  </div>
+  <div class="toolbar-filter">
+    <select class="select" id="team-role-filter" aria-label="Filter by role">
+      <option value="">All roles</option>
+      <option value="manager">Managers</option>
+      <option value="member">Members</option>
+    </select>
+    <span class="toolbar-count" id="team-count">Loading…</span>
+  </div>
+</div>
+
+<div class="team-grid" id="team-grid">
+  {% for _ in range(6) %}
+  <div class="member-card"><div class="skeleton skeleton-card"></div></div>
+  {% endfor %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/team.js') }}"></script>
+{% endblock %}

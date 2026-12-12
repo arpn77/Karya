@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ code }} · Karya</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/logo.svg') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body class="error-body">
+  <main class="error-card">
+    <a class="brand error-brand" href="{{ url_for('dashboard.index') }}">
+      <span class="brand-mark"><i data-lucide="layers-3"></i></span>
+      <span class="brand-text"><strong>Karya<span class="brand-dot">.</span></strong><small>Intelligent delivery</small></span>
+    </a>
+    <span class="error-code">{{ code }}</span>
+    <h1>{{ message }}</h1>
+    <p>The page may have moved, or your account may not have access. You can return to the workspace or open Karya Pulse.</p>
+    <div class="error-actions">
+      <a class="btn btn-primary" href="{{ url_for('dashboard.index') }}">Back to dashboard</a>
+      <a class="btn btn-secondary" href="{{ url_for('pulse.pulse_page') }}">Open Karya Pulse</a>
+    </div>
+  </main>
+  <script src="{{ url_for('static', filename='vendor/lucide.min.js') }}"></script>
+  <script>window.lucide && lucide.createIcons();</script>
+</body>
+</html>

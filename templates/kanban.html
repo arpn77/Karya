@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block breadcrumb %}
+<a href="{{ url_for('dashboard.index') }}">Workspace</a>
+<i data-lucide="chevron-right"></i>
+<span>Kanban Board</span>
+{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div class="head-copy">
+    <span class="eyebrow">Flow</span>
+    <h1>Kanban Board</h1>
+    <p>Drag work between stages. Blocked tasks cannot be completed until their dependencies finish.</p>
+  </div>
+  <div class="head-actions">
+    <a class="btn btn-secondary" href="{{ url_for('tasks.tasks_page') }}"><i data-lucide="list"></i> Task table</a>
+    {% if current_user.role == 'manager' %}
+    <button class="btn btn-primary" type="button" id="kanban-new-task"><i data-lucide="plus"></i> New task</button>
+    {% endif %}
+  </div>
+</div>
+
+<div class="task-toolbar kanban-toolbar">
+  <select class="select" id="kanban-project" aria-label="Select project"></select>
+  <select class="select" id="kanban-assignee" aria-label="Filter by assignee">
+    <option value="">Everyone</option>
+  </select>
+  <select class="select" id="kanban-priority" aria-label="Filter by priority">
+    <option value="">Any priority</option>
+    <option value="urgent">Urgent</option>
+    <option value="high">High</option>
+    <option value="medium">Medium</option>
+    <option value="low">Low</option>
+  </select>
+  <div class="toolbar-search">
+    <i data-lucide="search"></i>
+    <input type="search" id="kanban-search" placeholder="Search this board…" autocomplete="off">
+  </div>
+  <div class="toolbar-filter">
+    <span class="toolbar-count" id="kanban-count">Loading…</span>
+    <button class="icon-btn is-solid" type="button" id="kanban-refresh" title="Refresh board" aria-label="Refresh board"><i data-lucide="refresh-cw"></i></button>
+  </div>
+</div>
+
+<div class="kanban-board" id="kanban-board">
+  {% for _ in range(4) %}
+  <div class="kanban-column"><div class="kanban-col-head"><div class="skeleton skeleton-line" style="width:60%"></div></div><div class="kanban-cards"><div class="skeleton skeleton-card" style="height:110px"></div></div></div>
+  {% endfor %}
+</div>
+<div class="kanban-hint">
+  <i data-lucide="info"></i>
+  <span>Drag a card to move it. If a task has unfinished dependencies, completion is rejected and the card returns to its column.</span>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/task-ui.js') }}"></script>
+<script src="{{ url_for('static', filename='js/kanban.js') }}"></script>
+{% endblock %}

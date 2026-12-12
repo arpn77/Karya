@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block breadcrumb %}
+<a href="{{ url_for('dashboard.index') }}">Workspace</a>
+<i data-lucide="chevron-right"></i>
+<span>Settings</span>
+{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div class="head-copy">
+    <span class="eyebrow">Workspace</span>
+    <h1>Settings</h1>
+    <p>Your profile, planning capacity and account security.</p>
+  </div>
+</div>
+
+<div class="settings-grid">
+  <div>
+    <section class="card settings-card">
+      <div class="settings-card-head">
+        <h2><i data-lucide="user-round"></i> Profile</h2>
+        <p>This information appears on your comments, tasks and workload analysis.</p>
+      </div>
+      <div class="settings-card-body">
+        <div class="settings-avatar-row">
+          <span class="avatar avatar-lg" id="settings-avatar" style="background: {{ current_user.avatar_color }}">{{ current_user.name[:1] }}</span>
+          <div class="settings-avatar-copy">
+            <strong id="settings-avatar-name">{{ current_user.name }}</strong>
+            <span id="settings-avatar-email">{{ current_user.email }}</span>
+          </div>
+        </div>
+        <form class="settings-form" id="profile-form" novalidate>
+          <div class="field-grid">
+            <div class="field">
+              <label for="profile-name">Full name</label>
+              <input class="input" id="profile-name" name="name" type="text" maxlength="120" required value="{{ current_user.name }}">
+            </div>
+            <div class="field">
+              <label for="profile-job">Job title</label>
+              <input class="input" id="profile-job" name="job_title" type="text" maxlength="120" value="{{ current_user.job_title }}">
+            </div>
+          </div>
+          <div class="field">
+            <label for="profile-email">Email</label>
+            <input class="input" id="profile-email" type="email" value="{{ current_user.email }}" disabled>
+            <span class="field-hint">Email changes are handled by a workspace manager from the Team page.</span>
+          </div>
+          <div class="field">
+            <label for="profile-capacity">Weekly capacity (hours)</label>
+            <input class="input" id="profile-capacity" name="weekly_capacity" type="number" min="0" max="168" step="1" required value="{{ current_user.weekly_capacity }}">
+            <span class="field-hint">Karya Pulse compares your active estimated hours against this capacity. 40h is the default full-time planning week.</span>
+          </div>
+          <div class="field">
+            <label>Avatar colour</label>
+            <div class="color-options" id="color-options" role="group" aria-label="Avatar colour"></div>
+            <input type="hidden" name="avatar_color" id="profile-color" value="{{ current_user.avatar_color }}">
+          </div>
+          <div class="settings-form-actions">
+            <button class="btn btn-secondary" type="reset" id="profile-reset">Reset</button>
+            <button class="btn btn-primary" type="submit" id="profile-save"><i data-lucide="check"></i> Save profile</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="card settings-card">
+      <div class="settings-card-head">
+        <h2><i data-lucide="key-round"></i> Password</h2>
+        <p>Use at least 8 characters with one letter and one number.</p>
+      </div>
+      <div class="settings-card-body">
+        <form class="settings-form" id="password-form" novalidate>
+          <div class="field">
+            <label for="current-password">Current password</label>
+            <input class="input" id="current-password" name="current_password" type="password" autocomplete="current-password" required>
+          </div>
+          <div class="field-grid">
+            <div class="field">
+              <label for="new-password">New password</label>
+              <input class="input" id="new-password" name="new_password" type="password" minlength="8" autocomplete="new-password" required>
+            </div>
+            <div class="field">
+              <label for="confirm-password">Confirm new password</label>
+              <input class="input" id="confirm-password" name="confirm_password" type="password" minlength="8" autocomplete="new-password" required>
+            </div>
+          </div>
+          <div class="settings-security-note">
+            <i data-lucide="shield-check"></i>
+            <div><strong>Passwords are stored as salted hashes.</strong> Signing in again uses your new password immediately; existing sessions stay valid until you sign out.</div>
+          </div>
+          <div class="settings-form-actions">
+            <button class="btn btn-primary" type="submit" id="password-save"><i data-lucide="lock"></i> Update password</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <div>
+    <section class="card settings-side-card">
+      <h3><i data-lucide="badge-check"></i> Account</h3>
+      <div class="settings-side-list">
+        <div class="settings-side-row"><span>Workspace role</span><strong>{{ current_user.role|title }}</strong></div>
+        <div class="settings-side-row"><span>Email</span><strong>{{ current_user.email }}</strong></div>
+        <div class="settings-side-row"><span>Weekly capacity</span><strong id="side-capacity">{{ current_user.weekly_capacity }}h</strong></div>
+        <div class="settings-side-row"><span>Member since</span><strong>{{ current_user.created_at.strftime('%d %b %Y') if current_user.created_at else '—' }}</strong></div>
+      </div>
+      <div class="settings-tip">
+        <i data-lucide="info"></i>
+        <span>{{ 'As a manager you can create projects, manage the team and run Pulse simulations for projects you own.' if current_user.role == 'manager' else 'As a member you can view projects you belong to, comment, and update the status and effort of your own tasks.' }}</span>
+      </div>
+    </section>
+
+    <section class="card settings-side-card">
+      <h3><i data-lucide="activity"></i> Planning capacity</h3>
+      <p class="text-sm muted" style="line-height:1.6">Capacity drives workload percentages across the dashboard, Team page and Karya Pulse. If your real week is part-time or split across other work, lower it so overload is visible early.</p>
+      <div class="settings-side-list mt-16">
+        <div class="settings-side-row"><span>Full-time default</span><strong>40h</strong></div>
+        <div class="settings-side-row"><span>Current setting</span><strong id="side-capacity-copy">{{ current_user.weekly_capacity }}h</strong></div>
+      </div>
+    </section>
+
+    <section class="card settings-side-card">
+      <h3><i data-lucide="life-buoy"></i> Demo workspace</h3>
+      <p class="text-sm muted" style="line-height:1.6">This environment ships with seeded projects, dependencies and capacity pressure so every Pulse module has real data to explain.</p>
+      <a class="btn btn-soft btn-sm btn-block mt-16" href="{{ url_for('pulse.pulse_page') }}"><i data-lucide="activity"></i> Open Karya Pulse</a>
+    </section>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/settings.js') }}"></script>
+{% endblock %}

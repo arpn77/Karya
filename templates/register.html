@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>Create account · Karya</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/logo.svg') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body class="auth-body" data-page="register">
+  <div class="auth-shell">
+    <aside class="auth-brand-panel auth-brand-panel-alt">
+      <a class="brand auth-brand" href="{{ url_for('auth.login_page') }}">
+        <span class="brand-mark"><i data-lucide="layers-3"></i></span>
+        <span class="brand-text"><strong>Karya<span class="brand-dot">.</span></strong><small>Intelligent delivery</small></span>
+      </a>
+
+      <div class="auth-pitch">
+        <span class="auth-eyebrow"><span></span> One workspace. Clear decisions.</span>
+        <h1>Clarity for every<br><em>delivery team.</em></h1>
+        <p>Join a workspace designed around the way software teams actually ship — with real signals, not vanity metrics.</p>
+      </div>
+
+      <ul class="auth-feature-list">
+        <li>
+          <span><i data-lucide="columns-3"></i></span>
+          <div><strong>Plan and execute in one place</strong><p>Projects, tasks and a genuinely interactive Kanban board.</p></div>
+        </li>
+        <li>
+          <span><i data-lucide="network"></i></span>
+          <div><strong>Know what is blocking delivery</strong><p>Dependency graphs, blocked-task rules and downstream impact.</p></div>
+        </li>
+        <li>
+          <span><i data-lucide="flask-conical"></i></span>
+          <div><strong>Test decisions before you make them</strong><p>Read-only what-if simulations with transparent assumptions.</p></div>
+        </li>
+      </ul>
+
+      <div class="auth-quote">
+        <i data-lucide="quote"></i>
+        <p>“The best delivery tool doesn't just store work. It tells you what the work is about to do.”</p>
+        <span>Karya product principle</span>
+      </div>
+    </aside>
+
+    <main class="auth-main">
+      <div class="auth-form-wrap auth-form-wrap-wide">
+        <div class="auth-mobile-brand">
+          <span class="brand-mark"><i data-lucide="layers-3"></i></span>
+          <strong>Karya<span class="brand-dot">.</span></strong>
+        </div>
+
+        <div class="auth-heading">
+          <span class="eyebrow">Create account</span>
+          <h2>Start your Karya workspace</h2>
+          <p>New accounts join as team members. Managers can create projects and invite people.</p>
+        </div>
+
+        <div class="form-alert" id="auth-error" hidden></div>
+
+        <form id="register-form" novalidate>
+          <div class="field-grid">
+            <div class="field">
+              <label for="register-name">Full name</label>
+              <div class="input-icon">
+                <i data-lucide="user-round"></i>
+                <input id="register-name" name="name" type="text" placeholder="Ada Lovelace" autocomplete="name" required>
+              </div>
+            </div>
+            <div class="field">
+              <label for="register-job">Job title</label>
+              <div class="input-icon">
+                <i data-lucide="briefcase-business"></i>
+                <input id="register-job" name="job_title" type="text" placeholder="Frontend Developer" autocomplete="organization-title">
+              </div>
+            </div>
+          </div>
+          <div class="field">
+            <label for="register-email">Work email</label>
+            <div class="input-icon">
+              <i data-lucide="mail"></i>
+              <input id="register-email" name="email" type="email" placeholder="you@company.com" autocomplete="email" required>
+            </div>
+          </div>
+          <div class="field">
+            <label for="register-password">Password</label>
+            <div class="input-icon">
+              <i data-lucide="lock-keyhole"></i>
+              <input id="register-password" name="password" type="password" placeholder="At least 8 characters with a number" autocomplete="new-password" required>
+              <button class="input-action" type="button" data-toggle-password="register-password" aria-label="Show password">
+                <i data-lucide="eye"></i>
+              </button>
+            </div>
+            <span class="field-hint">Use at least 8 characters including one letter and one number.</span>
+          </div>
+
+          <button class="btn btn-primary btn-block auth-submit" type="submit" id="register-submit">
+            <span>Create account</span>
+            <i data-lucide="arrow-right"></i>
+          </button>
+        </form>
+
+        <p class="auth-switch">Already have an account? <a href="{{ url_for('auth.login_page') }}">Sign in</a></p>
+        <p class="auth-legal">Your password is hashed with scrypt. Karya never stores plain-text credentials.</p>
+      </div>
+    </main>
+  </div>
+
+  <script src="{{ url_for('static', filename='vendor/lucide.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/core.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+</body>
+</html>

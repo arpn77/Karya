@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block breadcrumb %}
+<a href="{{ url_for('dashboard.index') }}">Workspace</a>
+<i data-lucide="chevron-right"></i>
+<a href="{{ url_for('projects.projects_page') }}">Projects</a>
+<i data-lucide="chevron-right"></i>
+<span>{{ project.name }}</span>
+{% endblock %}
+
+{% block content %}
+<a class="back-link" href="{{ url_for('projects.projects_page') }}"><i data-lucide="arrow-left"></i> Back to projects</a>
+
+<div class="detail-hero" id="detail-hero">
+  <div class="skeleton skeleton-line" style="width:38%;height:22px"></div>
+  <div class="skeleton skeleton-line" style="width:64%;height:12px"></div>
+  <div class="skeleton skeleton-line" style="width:44%;height:12px"></div>
+</div>
+
+<div class="card detail-tabs-card">
+  <div class="tabs" id="detail-tabs">
+    <button class="tab is-active" type="button" data-tab="overview"><i data-lucide="layout-panel-top"></i> Overview</button>
+    <button class="tab" type="button" data-tab="tasks"><i data-lucide="list-checks"></i> Tasks <span class="tab-count" data-tab-count="tasks">—</span></button>
+    <button class="tab" type="button" data-tab="team"><i data-lucide="users-round"></i> Team <span class="tab-count" data-tab-count="team">—</span></button>
+    <button class="tab" type="button" data-tab="activity"><i data-lucide="history"></i> Activity</button>
+  </div>
+  <div class="detail-panel" id="detail-panel">
+    <div class="skeleton skeleton-line" style="width:100%;height:34px"></div>
+    <div class="skeleton skeleton-line mt-12" style="width:82%;height:34px"></div>
+    <div class="skeleton skeleton-line mt-12" style="width:70%;height:34px"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/task-ui.js') }}"></script>
+<script src="{{ url_for('static', filename='js/project-detail.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,11 @@
+/* =====================================================================
+   Karya stylesheet entry point.
+   The design system is split into focused modules so each concern stays
+   readable: tokens/primitives, application shell, operational pages and
+   the Karya Pulse intelligence surfaces, plus the authentication shell.
+   ===================================================================== */
+@import url("base.css");
+@import url("layout.css");
+@import url("pages-core.css");
+@import url("pages-insights.css");
+@import url("auth.css");

@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+
+{% block breadcrumb %}
+<a href="{{ url_for('dashboard.index') }}">Workspace</a>
+<i data-lucide="chevron-right"></i>
+<span>Karya Pulse</span>
+{% endblock %}
+
+{% block content %}
+<section class="pulse-hero">
+  <div class="pulse-hero-top">
+    <div class="pulse-hero-title">
+      <span class="eyebrow">Decision support</span>
+      <h1>Karya <em>Pulse</em></h1>
+      <p>Workload intelligence, dependency impact, transparent risk scoring and a read-only what-if simulator — calculated from your live task data. No AI, just explicit rules.</p>
+    </div>
+    <div class="pulse-hero-controls">
+      <div class="pulse-select-wrap">
+        <label for="pulse-project">Project</label>
+        <select class="select" id="pulse-project" aria-label="Select project to analyse"></select>
+      </div>
+      <div class="pulse-capacity">
+        <label for="pulse-capacity">Weekly capacity</label>
+        <div class="pulse-capacity-input">
+          <input type="number" id="pulse-capacity" min="1" max="168" step="1" value="40" aria-label="Weekly capacity in hours">
+          <span>h / week</span>
+        </div>
+      </div>
+      <button class="btn btn-primary" type="button" id="pulse-apply"><i data-lucide="refresh-cw"></i> Recalculate</button>
+    </div>
+  </div>
+  <div class="pulse-hero-metrics" id="pulse-metrics">
+    <div class="pulse-hero-metric"><span><i data-lucide="gauge"></i> Risk score</span><strong>—</strong><small>Loading…</small></div>
+    <div class="pulse-hero-metric"><span><i data-lucide="flame"></i> Over capacity</span><strong>—</strong><small>Loading…</small></div>
+    <div class="pulse-hero-metric"><span><i data-lucide="lock-keyhole"></i> Blocked tasks</span><strong>—</strong><small>Loading…</small></div>
+    <div class="pulse-hero-metric"><span><i data-lucide="git-branch"></i> Dependencies</span><strong>—</strong><small>Loading…</small></div>
+  </div>
+  <div class="pulse-hero-foot">
+    <span class="badge no-dot" id="pulse-capacity-note">Using each member's saved weekly capacity.</span>
+    <span class="badge no-dot">Rule-based · transparent weights</span>
+    <span class="pulse-readonly"><i data-lucide="lock"></i> Analysis is read-only; the simulator never writes data.</span>
+  </div>
+</section>
+
+<nav class="pulse-section-nav" aria-label="Pulse sections">
+  <a href="#pulse-workload"><i data-lucide="users-round"></i> Workload</a>
+  <a href="#pulse-dependencies"><i data-lucide="git-branch"></i> Dependencies</a>
+  <a href="#pulse-risk"><i data-lucide="shield-alert"></i> Risk</a>
+  <a href="#pulse-simulator"><i data-lucide="flask-conical"></i> Simulator</a>
+</nav>
+
+<section class="pulse-module" id="pulse-workload">
+  <div class="module-head">
+    <span class="module-icon module-icon-violet"><i data-lucide="users-round"></i></span>
+    <div class="module-head-copy">
+      <span class="module-kicker">Module 01</span>
+      <h2>Workload intelligence</h2>
+      <p>Active estimated hours against weekly capacity. Capacity-backed reassignment suggestions respect real remaining hours.</p>
+    </div>
+    <div class="module-head-tools">
+      <span class="chip is-soft" id="workload-capacity-chip">40h / week</span>
+    </div>
+  </div>
+  <div class="module-body">
+    <div class="workload-summary-cards" id="workload-summary"></div>
+    <div class="module-body-grid">
+      <div>
+        <div class="module-subhead"><h3>Team heatmap</h3><span id="heatmap-subtitle">10 cells = 10% of capacity each</span></div>
+        <div class="heatmap" id="workload-heatmap"></div>
+        <div class="heat-legend">
+          <span><i class="lg-empty"></i> Unused</span>
+          <span><i class="lg-cool"></i> Under 60%</span>
+          <span><i class="lg-warm"></i> 60–100%</span>
+          <span><i class="lg-hot"></i> Over capacity</span>
+        </div>
+      </div>
+      <div>
+        <div class="module-subhead"><h3>Reassignment suggestions</h3><span>real capacity only</span></div>
+        <div class="suggestion-list" id="suggestion-list"></div>
+        <div class="module-subhead mt-16"><h3>Unassigned work</h3><span id="unassigned-count">—</span></div>
+        <div class="member-load-list" id="unassigned-list"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="pulse-module" id="pulse-dependencies">
+  <div class="module-head">
+    <span class="module-icon module-icon-amber"><i data-lucide="git-branch"></i></span>
+    <div class="module-head-copy">
+      <span class="module-kicker">Module 02</span>
+      <h2>Dependency intelligence</h2>
+      <p>Which tasks are blocked, which unfinished tasks are blocking others, and how far a slip propagates downstream.</p>
+    </div>
+    <div class="module-head-tools">
+      <span class="badge badge-risk-high is-hidden" id="cycle-warning-badge"><i data-lucide="triangle-alert"></i> Cycle detected</span>
+    </div>
+  </div>
+  <div class="module-body">
+    <div class="dep-stats" id="dep-stats"></div>
+    <div class="cycle-warning" id="cycle-warning" hidden><i data-lucide="triangle-alert"></i><span>A dependency cycle was detected in the stored graph. Fix it in My Tasks before relying on schedule projections.</span></div>
+    <div class="dependency-canvas" id="dependency-canvas"></div>
+    <div class="graph-legend">
+      <span><i class="gl-active"></i> Not started / in progress</span>
+      <span><i class="gl-blocked"></i> Blocked by an unfinished dependency</span>
+      <span><i class="gl-done"></i> Completed</span>
+      <span><i data-lucide="arrow-right"></i> Arrow points to the dependent task</span>
+    </div>
+    <div class="dep-columns">
+      <div>
+        <div class="module-subhead"><h3>Blocked tasks</h3><span id="blocked-count">—</span></div>
+        <div class="dep-list" id="blocked-list"></div>
+      </div>
+      <div>
+        <div class="module-subhead"><h3>Blocking tasks</h3><span id="blocking-count">—</span></div>
+        <div class="dep-list" id="blocking-list"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="pulse-module" id="pulse-risk">
+  <div class="module-head">
+    <span class="module-icon module-icon-red"><i data-lucide="shield-alert"></i></span>
+    <div class="module-head-copy">
+      <span class="module-kicker">Module 03</span>
+      <h2>Risk intelligence</h2>
+      <p>A transparent 0–100 score built from overdue, blocked and workload components with published weights.</p>
+    </div>
+    <div class="module-head-tools">
+      <span class="chip is-soft">Low &lt; 35 · Medium &lt; 65 · High ≥ 65</span>
+    </div>
+  </div>
+  <div class="module-body">
+    <div class="risk-layout">
+      <div class="risk-gauge-card" id="risk-gauge-card">
+        <div class="risk-gauge">
+          <svg viewBox="0 0 176 176" aria-hidden="true">
+            <circle class="gauge-track" cx="88" cy="88" r="76"></circle>
+            <circle class="gauge-value" id="risk-gauge-value" cx="88" cy="88" r="76" stroke="#f07373"></circle>
+          </svg>
+          <div class="risk-gauge-center"><strong id="risk-score">—</strong><span>out of 100</span></div>
+        </div>
+        <h3 id="risk-label">Calculating…</h3>
+        <p id="risk-caption">Rule-based delivery risk.</p>
+        <div class="risk-score-scale"><span class="is-low"></span><span class="is-low"></span><span class="is-medium"></span><span class="is-medium"></span><span class="is-high"></span></div>
+        <div class="risk-scale-label"><span>Low</span><span>Medium</span><span>High</span></div>
+      </div>
+      <div>
+        <div class="module-subhead"><h3>Score composition</h3><span>weights sum to 100%</span></div>
+        <div class="risk-factors" id="risk-factors"></div>
+        <div class="module-subhead"><h3>Why this score</h3><span>plain-language reasons</span></div>
+        <div class="risk-reasons" id="risk-reasons"></div>
+        <div class="module-subhead"><h3>Recommended actions</h3><span>from the contributing signals</span></div>
+        <div class="risk-actions" id="risk-actions"></div>
+        <div class="module-subhead"><h3>Contributing tasks</h3><span id="risk-contributor-count">—</span></div>
+        <div class="risk-contributors" id="risk-contributors"></div>
+        <div class="risk-method mt-16">
+          <i data-lucide="info"></i>
+          <div>
+            <strong>How the score works.</strong> Overdue 40% × min(100, overdue ratio × 200), blocked 35% × min(100, blocked ratio × 250), workload 25% × min(100, overload ratio × 200). Ratios use open tasks and members with active work.
+            <div class="weight-chips" id="risk-weights"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="pulse-module" id="pulse-simulator">
+  <div class="module-head">
+    <span class="module-icon module-icon-green"><i data-lucide="flask-conical"></i></span>
+    <div class="module-head-copy">
+      <span class="module-kicker">Module 04</span>
+      <h2>What-if simulator</h2>
+      <p>Test a delay, deadline change, reassignment or duration increase against the real dependency graph. Results are projections — nothing is saved.</p>
+    </div>
+    <div class="module-head-tools">
+      <span class="badge badge-manager" id="sim-permission-badge">Checking write access…</span>
+    </div>
+  </div>
+  <div class="module-body">
+    <div class="simulator-grid">
+      <div class="sim-form-card">
+        <form id="sim-form" novalidate>
+          <div class="field">
+            <label for="sim-scenario">Scenario</label>
+            <select class="select" id="sim-scenario" name="scenario_type">
+              <option value="delay_task">Delay a task</option>
+              <option value="change_deadline">Change a deadline</option>
+              <option value="reassign_task">Reassign a task</option>
+              <option value="increase_duration">Increase estimated duration</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="sim-task">Task</label>
+            <select class="select" id="sim-task" name="task_id"></select>
+            <span class="field-hint" id="sim-task-hint">Only unfinished tasks can be simulated.</span>
+          </div>
+          <div id="sim-dynamic"></div>
+          <div class="field">
+            <label for="sim-capacity">Capacity assumption (optional)</label>
+            <input class="input" id="sim-capacity" name="capacity" type="number" min="1" max="168" step="1" placeholder="Use hero capacity">
+          </div>
+          <button class="btn btn-primary" type="submit" id="sim-run"><i data-lucide="play"></i> Run simulation</button>
+          <div class="sim-form-note"><i data-lucide="lock"></i><span>Read-only: the server performs SELECT queries and scheduling maths only. No task, project or member record changes.</span></div>
+          <div class="sim-check-hint" id="sim-permission-hint"><i data-lucide="info"></i> Only this project's manager can run scenarios.</div>
+        </form>
+      </div>
+      <div class="sim-result-shell" id="sim-result">
+        <div class="sim-empty">
+          <span class="sim-empty-icon"><i data-lucide="flask-conical"></i></span>
+          <strong>No scenario run yet</strong>
+          <p>Choose a scenario and run it to compare baseline and simulated completion dates, dependent slippage and workload changes.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/pulse.js') }}"></script>
+{% endblock %}

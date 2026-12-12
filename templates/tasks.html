@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block breadcrumb %}
+<a href="{{ url_for('dashboard.index') }}">Workspace</a>
+<i data-lucide="chevron-right"></i>
+<span>My Tasks</span>
+{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div class="head-copy">
+    <span class="eyebrow">Execution</span>
+    <h1>My Tasks</h1>
+    <p>Everything assigned to you, plus the wider task list you have access to.</p>
+  </div>
+  <div class="head-actions">
+    <a class="btn btn-secondary" href="{{ url_for('tasks.kanban_page') }}"><i data-lucide="columns-3"></i> Kanban board</a>
+    {% if current_user.role == 'manager' %}
+    <button class="btn btn-primary" type="button" id="new-task"><i data-lucide="plus"></i> New task</button>
+    {% endif %}
+  </div>
+</div>
+
+<div class="task-summary-grid" id="task-summary">
+  {% for _ in range(4) %}
+  <div class="mini-stat"><div class="skeleton skeleton-line" style="width:60%;height:28px"></div></div>
+  {% endfor %}
+</div>
+
+<div class="task-toolbar">
+  <div class="segmented" role="group" aria-label="Task scope">
+    <button type="button" data-scope="mine" class="is-active">Assigned to me</button>
+    <button type="button" data-scope="all">All tasks</button>
+  </div>
+  <div class="toolbar-search">
+    <i data-lucide="search"></i>
+    <input type="search" id="task-search" placeholder="Search tasks…" autocomplete="off">
+  </div>
+  <select class="select" id="task-project-filter" aria-label="Filter by project">
+    <option value="">All projects</option>
+  </select>
+  <select class="select" id="task-status-filter" aria-label="Filter by status">
+    <option value="">Any status</option>
+    <option value="todo">To Do</option>
+    <option value="in_progress">In Progress</option>
+    <option value="in_review">In Review</option>
+    <option value="completed">Completed</option>
+  </select>
+  <select class="select" id="task-priority-filter" aria-label="Filter by priority">
+    <option value="">Any priority</option>
+    <option value="urgent">Urgent</option>
+    <option value="high">High</option>
+    <option value="medium">Medium</option>
+    <option value="low">Low</option>
+  </select>
+  <select class="select is-hidden" id="task-assignee-filter" aria-label="Filter by assignee">
+    <option value="">Anyone</option>
+  </select>
+  <button class="filter-toggle" type="button" id="overdue-toggle"><i data-lucide="alarm-clock"></i> Overdue</button>
+  <div class="toolbar-filter">
+    <select class="select" id="task-sort" aria-label="Sort tasks">
+      <option value="due">Due date</option>
+      <option value="priority">Priority</option>
+      <option value="created">Recently created</option>
+      <option value="title">Title A–Z</option>
+      <option value="status">Status</option>
+    </select>
+    <button class="text-btn" type="button" id="clear-filters" hidden>Clear</button>
+  </div>
+</div>
+
+<section class="card task-table-card">
+  <div class="card-head" style="padding-bottom:14px;border-bottom:1px solid var(--border)">
+    <div>
+      <h2>Task list</h2>
+      <p id="task-list-subtitle">Loading tasks…</p>
+    </div>
+    <span class="chip" id="task-list-count">—</span>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th class="task-cell">Task</th>
+          <th>Assignee</th>
+          <th>Priority</th>
+          <th>Status</th>
+          <th>Due</th>
+          <th>Effort</th>
+          <th style="width:52px"></th>
+        </tr>
+      </thead>
+      <tbody id="task-table-body">
+        {% for _ in range(6) %}
+        <tr><td colspan="7"><div class="skeleton skeleton-line" style="width:100%;height:30px"></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div id="task-table-empty"></div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/task-ui.js') }}"></script>
+<script src="{{ url_for('static', filename='js/tasks.js') }}"></script>
+{% endblock %}
